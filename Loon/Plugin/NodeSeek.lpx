@@ -1,0 +1,20 @@
+#!name=NodeSeek 签到
+#!desc=NodeSeek 每天定时自动签到。用法：先打开下方「Cookie 捕获」，访问 NodeSeek 个人页，收到「Cookie 成功」通知后关掉它；之后按「签到时间」自动签到。「固定鸡腿」关=随机（默认），开=固定 5 鸡腿。由 Egern 模块 NodeSeek.yaml（Nullwhy）转换，脚本已改写为 Loon API。
+#!author=daqing18（原模块 Nullwhy）
+#!homepage=https://github.com/daqing18/Proxy
+#!icon=https://raw.githubusercontent.com/daqing18/Proxy/main/Loon/Icon/NodeSeek.png
+#!date=2026-12-25
+
+[Argument]
+CRON = input,"0 10 * * *",tag=签到时间,desc=Cron 表达式（分 时 日 月 周），默认每天 10:00
+FIXED_LEGS = switch,false,tag=固定鸡腿,desc=关=随机鸡腿（默认）；开=固定 5 鸡腿
+ENABLE_CAPTURE = switch,false,tag=Cookie 捕获,desc=默认关闭；开启后访问 NodeSeek 个人页保存 Cookie，成功后请关闭
+
+[Script]
+# Cookie 捕获：访问个人页时 getInfo 请求命中，保存请求头（原 Egern http_response）
+http-response ^https://www\.nodeseek\.com/api/account/getInfo/ script-path=https://raw.githubusercontent.com/daqing18/Proxy/main/Loon/Script/NodeSeek.js,requires-body=false,timeout=30,tag=NodeSeek Cookie,argument=[{ENABLE_CAPTURE}]
+# 定时签到（原 Egern schedule，时间由上方 CRON 参数控制）
+cron {CRON} script-path=https://raw.githubusercontent.com/daqing18/Proxy/main/Loon/Script/NodeSeek.js,timeout=60,tag=NodeSeek 签到,argument=[{FIXED_LEGS}]
+
+[MITM]
+hostname = www.nodeseek.com
