@@ -1,0 +1,10 @@
+#!name=IPPure
+#!desc=通过 IPPure 接口检测 IP 质量：风险系数（越低越纯净）、住宅/数据中心、原生/广播、ISP 与地理位置。用法：在节点或策略组上长按运行本插件脚本，即可查看该节点出口 IP 的纯净度。原插件作者 sooyaaabo，原仓库已失效，本版脚本与图标取自镜像 kangjifanGithub/iOS_proxy 并修复链接。
+#!openUrl=https://ippure.com/
+#!author=sooyaaabo（daqing18 修复链接）
+#!homepage=https://github.com/daqing18/Proxy
+#!icon=https://raw.githubusercontent.com/daqing18/Proxy/main/Loon/Icon/IPPure.png
+#!date=2026-12-25
+
+[Script]
+generic script-path=https://raw.githubusercontent.com/daqing18/Proxy/main/Loon/Script/IPPure.js,timeout=10,tag=IPPure,img-url=leaf
