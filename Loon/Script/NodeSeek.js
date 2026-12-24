@@ -11,6 +11,8 @@ Loon 适配: daqing18，由 Egern 模块 NodeSeek.yaml 转换
 2. 收到「Cookie 成功」通知后，关闭「Cookie 捕获」
 3. 签到时间由插件参数「签到时间」（Cron 表达式）控制，默认每天 10:00
 4. 「固定鸡腿」关=随机（默认），开=固定 5 鸡腿
+5. 「签到节点/策略组」填节点名或策略组名指定签到出口，留空跟随 Loon 规则；
+   机房节点易被 Cloudflare 风控 403，建议填住宅/家宽策略组
 
 说明: Egern 版用 ctx.env / ctx.storage / ctx.http，Loon 没有这套 API，
 本脚本改用 Loon 的 $argument / $persistentStore / $httpClient / $notification，
@@ -58,6 +60,12 @@ function argTrue(args, key) {
   if (!args || args[key] == null || String(args[key]).trim() === "") return false;
   if (args[key] === true) return true;
   return ["1", "true", "yes", "on"].indexOf(String(args[key]).trim().toLowerCase()) !== -1;
+}
+
+// input 参数取字符串并去空白；未填返回 ""
+function argString(args, key) {
+  if (!args || args[key] == null) return "";
+  return String(args[key]).trim();
 }
 
 function headerValue(src, key) {
@@ -150,13 +158,22 @@ function doCheckIn(args) {
     return;
   }
 
+  // 指定签到出口：填了节点/策略组名就用 Loon 的 node 参数指定，
+  // 留空则跟随 Loon 规则（机房节点易被 Cloudflare 风控 403）
+  const node = argString(args, "NODE");
+  const options = {
+    url: url,
+    headers: buildAttendHeaders(saved),
+    body: "",
+    timeout: 10000
+  };
+  if (node) {
+    options.node = node;
+    log("签到出口指定为：" + node);
+  }
+
   $httpClient.post(
-    {
-      url: url,
-      headers: buildAttendHeaders(saved),
-      body: "",
-      timeout: 10000
-    },
+    options,
     function (error, response, data) {
       if (error) {
         notify("网络错误", "请检查网络连接");
