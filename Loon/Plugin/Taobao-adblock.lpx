@@ -1,6 +1,8 @@
 #!name=淘宝去开屏广告
 #!desc=去除淘宝冷启动开屏广告素材（gw/heic.alicdn.com 的 tps/octopus 全屏图），并拦截淘宝广告/追踪域名。装好后如仍看到旧开屏，请清除淘宝缓存或重装淘宝，缓存的广告素材才会消失。注意：若本地规则里有 taobao.com/alicdn.com 的 DOMAIN-SUFFIX 直连规则排在插件规则之前，[Rule] 段的域名拦截会被直连规则抢先命中，此时靠 [Rewrite] 段拦截开屏素材。
 #!author=daqing18
+#!homepage=https://github.com/daqing18/Proxy
+#!icon=https://raw.githubusercontent.com/daqing18/Proxy/main/Loon/Icon/Taobao.png
 #!date=2026-12-25
 
 [Rule]
