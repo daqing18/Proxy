@@ -88,11 +88,13 @@ function pickHeaders(src) {
 }
 
 function buildAttendHeaders(saved) {
+  // 请求头全小写 + 签到请求 alpn h2：学 Sliverkiss 的 Loon 版，
+  // HTTP/2 模式更像浏览器，避免 Cloudflare 按 HTTP/1.1 脚本指纹挑战
   const headers = {};
   for (let i = 0; i < HEADER_KEYS.length; i++) {
     const key = HEADER_KEYS[i];
     const value = (saved && saved[key]) || DEFAULT_HEADERS[key];
-    if (value) headers[key] = value;
+    if (value) headers[key.toLowerCase()] = value;
   }
   return headers;
 }
@@ -163,7 +165,8 @@ function doCheckIn(args) {
       url: url,
       headers: buildAttendHeaders(saved),
       body: "",
-      timeout: 10000
+      timeout: 10000,
+      alpn: "h2"
     },
     function (error, response, data) {
       if (error) {
