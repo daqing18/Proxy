@@ -1,0 +1,21 @@
+#!name=拼多多打卡
+#!desc=自动获取 CK，每天定时自动完成百亿补贴会员打卡和消费券点亮。导入后打开拼多多 App 进百亿补贴会员打卡页一次自动抓登录凭证，再进一次百亿补贴消费券页抓点亮入口参数，之后无需再管；CK 失效会通知重新打开一次。原脚本 ZenmoFeiShi/Qx pdddk.js v1.2.0，Egern 适配 iBL3ND，由 Egern 模块 PDD_CheckIn.yaml 转换，脚本已改写为 Loon API。
+#!author=daqing18（原模块 iBL3ND / ZenMoFiShi）
+#!homepage=https://github.com/daqing18/Proxy
+#!icon=https://raw.githubusercontent.com/daqing18/Proxy/main/Loon/Icon/PDD.png
+#!date=2026-12-26
+
+[Argument]
+ENABLE_CAPTURE = switch,true,tag=获取CK,desc=开启后打开拼多多时自动抓取并保存登录凭证；抓到后可关闭
+ENABLE_SIGN = switch,true,tag=自动签到,desc=开启后每天按下方签到时间自动打卡；关闭则只做消费券点亮
+ENABLE_LIGHT = switch,true,tag=消费券点亮,desc=开启后打卡后自动做浏览任务点亮百亿补贴消费券；需先打开一次百亿补贴消费券页抓入口参数
+CRON = input,"0 8 * * *",tag=签到时间,desc=Cron 表达式（分 时 日 月 周），默认每天 08:00
+
+[Script]
+# 抓 CK：拼多多请求命中时保存登录凭证（原 Egern http_request）
+http-request ^https:\/\/(?:m\.pinduoduo\.net|api\.pinduoduo\.com\/api|mobile\.yangkeduo\.com)\/ script-path=https://raw.githubusercontent.com/daqing18/Proxy/main/Loon/Script/PDD_CheckIn.js,requires-body=false,timeout=10,tag=拼多多抓取CK,argument=[{ENABLE_CAPTURE}]
+# 定时打卡+点亮（原 Egern schedule，时间由上方 CRON 参数控制）
+cron {CRON} script-path=https://raw.githubusercontent.com/daqing18/Proxy/main/Loon/Script/PDD_CheckIn.js,timeout=180,tag=拼多多打卡,argument=[{ENABLE_SIGN},{ENABLE_LIGHT}]
+
+[MITM]
+hostname = m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com
